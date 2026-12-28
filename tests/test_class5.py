@@ -27,6 +27,41 @@ TEST_CASES = [
     "../class5/collateral/ssh_keys/ios_config1.yml",
 ]
 
+CONFIG_WARNING = (
+    "To ensure idempotency and correct diff the input configuration lines "
+    "should be similar to how they appear if present in the running "
+    "configuration on device"
+)
+INDENTATION_WARNING = CONFIG_WARNING + " including the indentation"
+CLI_CONFIG_WARNING_CASES = {
+    "../class5/collateral/cli_config/cli_config1.yml",
+    "../class5/collateral/cli_config/cli_config2.yml",
+    "../class5/collateral/cli_config/cli_config3.yml",
+}
+COLLATERAL_WARNINGS = {
+    "../class5/collateral/hierarchy/eos_config.yml": CONFIG_WARNING,
+    "../class5/collateral/hierarchy/ios_config1.yml": CONFIG_WARNING,
+    "../class5/collateral/hierarchy/ios_config2.yml": CONFIG_WARNING,
+    "../class5/collateral/jinja2_config/cfg_jinja.yml": INDENTATION_WARNING,
+}
+
+
+def clean_stderr(output, warning=None, *, split_warning=False):
+    output = remove_ansible_warnings(output)
+    if warning is None:
+        return output
+
+    patterns = [rf"^{re.escape('[WARNING]: ' + warning)}[ \t]*$"]
+    if split_warning:
+        # cli_config can emit one warning line per character, including spaces.
+        patterns.append(
+            "\n".join(
+                rf"^{re.escape(('[WARNING]: ' + char).rstrip())}[ \t]*$"
+                for char in warning
+            )
+        )
+    return remove_ansible_warnings(output, patterns)
+
 
 @pytest.mark.parametrize("test_case", TEST_CASES)
 def test_runner_collateral(test_case):
@@ -35,7 +70,10 @@ def test_runner_collateral(test_case):
     script_dir = path_obj.parents[0]
     cmd_list = ["ansible-playbook", script]
     std_out, std_err, return_code = subprocess_runner(cmd_list, script_dir)
-    std_err = remove_ansible_warnings(std_err)
+    if test_case in CLI_CONFIG_WARNING_CASES:
+        std_err = clean_stderr(std_err, CONFIG_WARNING, split_warning=True)
+    else:
+        std_err = clean_stderr(std_err, COLLATERAL_WARNINGS.get(test_case))
     assert return_code == 0
     assert std_err == ""
 
@@ -45,7 +83,7 @@ def test_class5_ex1():
     base_path = "../class5/exercises/exercise1"
     cmd_list = ["ansible-playbook", "exercise1.yml", "-f 12"]
     std_out, std_err, return_code = subprocess_runner(cmd_list, exercise_dir=base_path)
-    std_err = remove_ansible_warnings(std_err)
+    std_err = clean_stderr(std_err, CONFIG_WARNING)
 
     assert "TASK [IOS global config]" in std_out
     assert "TASK [IOS-XE global config]" in std_out
@@ -126,7 +164,7 @@ def test_class5_ex3a():
     base_path = "../class5/exercises/exercise3"
     cmd_list = ["ansible-playbook", "exercise3a.yml"]
     std_out, std_err, return_code = subprocess_runner(cmd_list, exercise_dir=base_path)
-    std_err = remove_ansible_warnings(std_err)
+    std_err = clean_stderr(std_err, CONFIG_WARNING)
     assert std_out.count("permit") == 20
     assert std_err == ""
     assert return_code == 0
@@ -136,7 +174,7 @@ def test_class5_ex3b():
     base_path = "../class5/exercises/exercise3"
     cmd_list = ["ansible-playbook", "exercise3b.yml"]
     std_out, std_err, return_code = subprocess_runner(cmd_list, exercise_dir=base_path)
-    std_err = remove_ansible_warnings(std_err)
+    std_err = clean_stderr(std_err, CONFIG_WARNING)
     assert std_out.count("permit") == 18
     assert std_out.count("deny") == 2
     assert std_err == ""
@@ -147,7 +185,7 @@ def test_class5_ex4():
     base_path = "../class5/exercises/exercise4"
     cmd_list = ["ansible-playbook", "exercise4.yml"]
     std_out, std_err, return_code = subprocess_runner(cmd_list, exercise_dir=base_path)
-    std_err = remove_ansible_warnings(std_err)
+    std_err = clean_stderr(std_err, INDENTATION_WARNING)
     assert "TASK [Generate interface configuration]" in std_out
     assert "TASK [Generate BGP configuration]" in std_out
     assert "TASK [Assemble the two parts into one configuration change file]" in std_out
