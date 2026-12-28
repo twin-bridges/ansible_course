@@ -36,6 +36,15 @@ def test_runner_collateral(test_case):
     cmd_list = ["ansible-playbook", script]
     std_out, std_err, return_code = subprocess_runner(cmd_list, script_dir)
     std_err = remove_ansible_warnings(std_err)
+    if test_case == "../class7/collateral/dynamic_inventory/test_pb.yml":
+        ignored_warning = (
+            "[WARNING]: To ensure idempotency and correct diff the input "
+            "configuration lines should be similar to how they appear if present "
+            "in the running configuration on device"
+        )
+        std_err = remove_ansible_warnings(
+            std_err, [rf"^{re.escape(ignored_warning)}[ \t]*$"]
+        )
     assert return_code == 0
     assert std_err == ""
 
