@@ -165,6 +165,14 @@ def test_class6_ex6():
     cmd_list = ["ansible-playbook", "exercise6.yml"]
     std_out, std_err, return_code = subprocess_runner(cmd_list, exercise_dir=base_path)
     std_err = remove_ansible_warnings(std_err)
+    ignored_warning = (
+        "[WARNING]: To ensure idempotency and correct diff the input "
+        "configuration lines should be similar to how they appear if present "
+        "in the running configuration on device including the indentation"
+    )
+    std_err = remove_ansible_warnings(
+        std_err, [rf"^{re.escape(ignored_warning)}[ \t]*$"]
+    )
     assert std_err == ""
     assert return_code == 0
     assert re.search(r"^cisco5\s+:\s+ok=1 ", std_out, flags=re.M)
