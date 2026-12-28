@@ -18,7 +18,7 @@
         var: output
 
     - ansible.builtin.set_fact:
-        output_struct: "{{ output.stdout[0] | clay584.genie.parse_genie(command=command, os='iosxe') }}"
+        output_struct: "{{ dict(output.stdout[0] | clay584.genie.parse_genie(command=command, os='iosxe')) }}"
 
     - ansible.builtin.debug:
         msg: "{{ output_struct }}"
