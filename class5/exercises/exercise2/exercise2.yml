@@ -5,7 +5,7 @@
   tasks:
     - name: Global config
       ansible.builtin.set_fact:
-        config: "{{ lookup('template', 'templates/{{ ansible_network_os }}/global.j2') }}"
+        config: "{{ lookup('template', 'templates/' + ansible_network_os + '/global.j2') }}"
 
     - name: View the generated configuration
       ansible.builtin.debug:
