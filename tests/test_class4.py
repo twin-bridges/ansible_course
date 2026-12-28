@@ -38,8 +38,11 @@ TEST_CASES = [
     "../class4/collateral/resource_modules_facts/nxos_facts.yml",
 ]
 
-EOS_SHOW_INTF_CASE = "../class4/collateral/eos_feature/show_intf.yml"
-EOS_CONFIG_WARNING = (
+CONFIG_WARNING_CASES = {
+    "../class4/collateral/eos_feature/show_intf.yml",
+    "../class4/collateral/resource_modules/l3_interfaces/show_intf.yml",
+}
+CONFIG_WARNING = (
     "[WARNING]: To ensure idempotency and correct diff the input "
     "configuration lines should be similar to how they appear if present "
     "in the running configuration on device"
@@ -51,7 +54,7 @@ EOS_CONFIG_WARNING = (
     [
         pytest.param(
             case,
-            EOS_CONFIG_WARNING if case == EOS_SHOW_INTF_CASE else None,
+            CONFIG_WARNING if case in CONFIG_WARNING_CASES else None,
             id=case,
         )
         for case in TEST_CASES
