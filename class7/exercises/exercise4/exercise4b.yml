@@ -19,7 +19,7 @@
 
     - name: Use Genie to convert to structured data
       ansible.builtin.set_fact:
-        output_struct: "{{ output.stdout[0] | clay584.genie.parse_genie(command=command, os=ansible_network_os) }}"
+        output_struct: "{{ dict(output.stdout[0] | clay584.genie.parse_genie(command=command, os=ansible_network_os)) }}"
 
     - name: Print software version
       ansible.builtin.debug:
