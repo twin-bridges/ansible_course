@@ -174,7 +174,7 @@ def test_class8_ex7a():
 
 
 def test_class8_ex7b():
-    """Should fail when no vault password is provided."""
+    """Should verify the vaulted values when the password is provided."""
     base_path = "../class8/exercises/exercise7"
     cmd_list = [
         "ansible-playbook",
@@ -188,5 +188,5 @@ def test_class8_ex7b():
     assert std_err == ""
     for switch in ("arista5", "arista6", "arista7", "arista8"):
         assert re.search(rf"{switch}.*ok=2.*failed=0", std_out)
-    assert std_out.count("130.126.24.24") == 4
-    assert std_out.count("bogus.com") == 4
+    assert std_out.count("Vaulted NTP server matches the expected value.") == 4
+    assert std_out.count("Vaulted domain name matches the expected value.") == 4

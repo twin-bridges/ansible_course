@@ -3,8 +3,14 @@
   hosts: arista
   gather_facts: False
   tasks:
-    - ansible.builtin.debug:
-        var: ntp_server1
+    - name: Verify the vaulted NTP server
+      ansible.builtin.assert:
+        that:
+          - ntp_server1 == '130.126.24.24'
+        success_msg: Vaulted NTP server matches the expected value.
 
-    - ansible.builtin.debug:
-        var: domain_name
+    - name: Verify the vaulted domain name
+      ansible.builtin.assert:
+        that:
+          - domain_name == 'bogus.com'
+        success_msg: Vaulted domain name matches the expected value.
