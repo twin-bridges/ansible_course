@@ -1,7 +1,6 @@
 import pytest
-from pathlib import Path
 
-from utilities import subprocess_runner, remove_ansible_warnings
+from utilities import run_collateral, subprocess_runner
 
 TEST_CASES = [
     "../class3/collateral/conditionals/test_when_1.yml",
@@ -33,44 +32,14 @@ TEST_CASES = [
     "../class3/collateral/tags_limit/retrieve_ntp.yml",
 ]
 
-IOS_CONFIG_CASE = "../class3/collateral/tags_limit/ios_config_ex.yml"
-IOS_CONFIG_WARNING = (
-    "[WARNING]: To ensure idempotency and correct diff the input "
-    "configuration lines should be similar to how they appear if present "
-    "in the running configuration on device"
-)
+CONFIG_WARNING_CASES = {
+    "../class3/collateral/tags_limit/ios_config_ex.yml",
+}
 
 
-# Skip/ignore the specified warning
-@pytest.mark.parametrize(
-    ("test_case", "ignored_warning"),
-    [
-        pytest.param(
-            case,
-            IOS_CONFIG_WARNING if case == IOS_CONFIG_CASE else None,
-            id=case,
-        )
-        for case in TEST_CASES
-    ],
-)
-def test_runner_collateral(test_case, ignored_warning):
-    path_obj = Path(test_case)
-    script = path_obj.name
-    script_dir = path_obj.parents[0]
-    cmd_list = ["ansible-playbook", script]
-    std_out, std_err, return_code = subprocess_runner(cmd_list, script_dir)
-    std_err = remove_ansible_warnings(std_err)
-
-    # Hide/mask any ignored_warning lines
-    if ignored_warning is not None:
-        std_err = "".join(
-            line
-            for line in std_err.splitlines(keepends=True)
-            if line.strip() != ignored_warning
-        )
-
-    assert return_code == 0
-    assert std_err == ""
+@pytest.mark.parametrize("test_case", TEST_CASES)
+def test_runner_collateral(test_case):
+    run_collateral(test_case, allow_config_warning=test_case in CONFIG_WARNING_CASES)
 
 
 def test_class3_ex1a():

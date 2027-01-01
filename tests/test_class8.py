@@ -1,7 +1,6 @@
 import re
 import pytest
-from pathlib import Path
-from utilities import subprocess_runner, remove_ansible_warnings
+from utilities import remove_ansible_warnings, run_collateral, subprocess_runner
 
 TEST_CASES = [
     #    "../class8/collateral/lookups/lookup_examples.yml",
@@ -22,26 +21,12 @@ TEST_CASES_WARNINGS = [
 
 @pytest.mark.parametrize("test_case", TEST_CASES)
 def test_runner_collateral(test_case):
-    path_obj = Path(test_case)
-    script = path_obj.name
-    script_dir = path_obj.parents[0]
-    cmd_list = ["ansible-playbook", script]
-    std_out, std_err, return_code = subprocess_runner(cmd_list, script_dir)
-    std_err = remove_ansible_warnings(std_err)
-    assert return_code == 0
-    assert std_err == ""
+    run_collateral(test_case)
 
 
 @pytest.mark.parametrize("test_case", TEST_CASES_WARNINGS)
 def test_runner_collateral_warnings(test_case):
-    path_obj = Path(test_case)
-    script = path_obj.name
-    script_dir = path_obj.parents[0]
-    cmd_list = ["ansible-playbook", script]
-    std_out, std_err, return_code = subprocess_runner(cmd_list, script_dir)
-    std_err = remove_ansible_warnings(std_err)
-    assert return_code == 0
-    assert std_err != ""
+    run_collateral(test_case, expect_warning=True)
 
 
 def test_class8_ex1():

@@ -1,7 +1,6 @@
 import re
 import pytest
-from pathlib import Path
-from utilities import subprocess_runner, remove_ansible_warnings
+from utilities import remove_ansible_warnings, run_collateral, subprocess_runner
 
 TEST_CASES = [
     "../class6/collateral/roles_test/test_pb1.yml",
@@ -25,14 +24,7 @@ TEST_CASES = [
 
 @pytest.mark.parametrize("test_case", TEST_CASES)
 def test_runner_collateral(test_case):
-    path_obj = Path(test_case)
-    script = path_obj.name
-    script_dir = path_obj.parents[0]
-    cmd_list = ["ansible-playbook", script]
-    std_out, std_err, return_code = subprocess_runner(cmd_list, script_dir)
-    std_err = remove_ansible_warnings(std_err)
-    assert return_code == 0
-    assert std_err == ""
+    run_collateral(test_case)
 
 
 @pytest.mark.parametrize("exercise", ["exercise1a.yml", "exercise1b.yml"])
@@ -164,15 +156,7 @@ def test_class6_ex6():
     base_path = "../class6/exercises/exercise6"
     cmd_list = ["ansible-playbook", "exercise6.yml"]
     std_out, std_err, return_code = subprocess_runner(cmd_list, exercise_dir=base_path)
-    std_err = remove_ansible_warnings(std_err)
-    ignored_warning = (
-        "[WARNING]: To ensure idempotency and correct diff the input "
-        "configuration lines should be similar to how they appear if present "
-        "in the running configuration on device including the indentation"
-    )
-    std_err = remove_ansible_warnings(
-        std_err, [rf"^{re.escape(ignored_warning)}[ \t]*$"]
-    )
+    std_err = remove_ansible_warnings(std_err, allow_config_warning=True)
     assert std_err == ""
     assert return_code == 0
     assert re.search(r"^cisco5\s+:\s+ok=1 ", std_out, flags=re.M)

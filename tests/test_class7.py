@@ -1,7 +1,6 @@
 import re
 import pytest
-from pathlib import Path
-from utilities import subprocess_runner, remove_ansible_warnings
+from utilities import remove_ansible_warnings, run_collateral, subprocess_runner
 
 TEST_CASES = [
     "../class7/collateral/hostvars/hostvars1.yml",
@@ -28,37 +27,19 @@ TEST_CASES_WARNINGS = [
 ]
 
 
+CONFIG_WARNING_CASES = {
+    "../class7/collateral/dynamic_inventory/test_pb.yml",
+}
+
+
 @pytest.mark.parametrize("test_case", TEST_CASES)
 def test_runner_collateral(test_case):
-    path_obj = Path(test_case)
-    script = path_obj.name
-    script_dir = path_obj.parents[0]
-    cmd_list = ["ansible-playbook", script]
-    std_out, std_err, return_code = subprocess_runner(cmd_list, script_dir)
-    std_err = remove_ansible_warnings(std_err)
-    if test_case == "../class7/collateral/dynamic_inventory/test_pb.yml":
-        ignored_warning = (
-            "[WARNING]: To ensure idempotency and correct diff the input "
-            "configuration lines should be similar to how they appear if present "
-            "in the running configuration on device"
-        )
-        std_err = remove_ansible_warnings(
-            std_err, [rf"^{re.escape(ignored_warning)}[ \t]*$"]
-        )
-    assert return_code == 0
-    assert std_err == ""
+    run_collateral(test_case, allow_config_warning=test_case in CONFIG_WARNING_CASES)
 
 
 @pytest.mark.parametrize("test_case", TEST_CASES_WARNINGS)
 def test_runner_collateral_warnings(test_case):
-    path_obj = Path(test_case)
-    script = path_obj.name
-    script_dir = path_obj.parents[0]
-    cmd_list = ["ansible-playbook", script]
-    std_out, std_err, return_code = subprocess_runner(cmd_list, script_dir)
-    std_err = remove_ansible_warnings(std_err)
-    assert return_code == 0
-    assert std_err != ""
+    run_collateral(test_case, expect_warning=True)
 
 
 def test_class7_ex1():

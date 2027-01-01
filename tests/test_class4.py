@@ -1,8 +1,7 @@
 import os
 import pytest
-from pathlib import Path
 
-from utilities import subprocess_runner, remove_ansible_warnings
+from utilities import run_collateral, subprocess_runner
 
 TEST_CASES = [
     "../class4/collateral/assert/assert.yml",
@@ -42,41 +41,11 @@ CONFIG_WARNING_CASES = {
     "../class4/collateral/eos_feature/show_intf.yml",
     "../class4/collateral/resource_modules/l3_interfaces/show_intf.yml",
 }
-CONFIG_WARNING = (
-    "[WARNING]: To ensure idempotency and correct diff the input "
-    "configuration lines should be similar to how they appear if present "
-    "in the running configuration on device"
-)
 
 
-@pytest.mark.parametrize(
-    ("test_case", "ignored_warning"),
-    [
-        pytest.param(
-            case,
-            CONFIG_WARNING if case in CONFIG_WARNING_CASES else None,
-            id=case,
-        )
-        for case in TEST_CASES
-    ],
-)
-def test_runner_collateral(test_case, ignored_warning):
-    path_obj = Path(test_case)
-    script = path_obj.name
-    script_dir = path_obj.parents[0]
-    cmd_list = ["ansible-playbook", script]
-    std_out, std_err, return_code = subprocess_runner(cmd_list, script_dir)
-    std_err = remove_ansible_warnings(std_err)
-
-    if ignored_warning is not None:
-        std_err = "".join(
-            line
-            for line in std_err.splitlines(keepends=True)
-            if line.strip() != ignored_warning
-        )
-
-    assert return_code == 0
-    assert std_err == ""
+@pytest.mark.parametrize("test_case", TEST_CASES)
+def test_runner_collateral(test_case):
+    run_collateral(test_case, allow_config_warning=test_case in CONFIG_WARNING_CASES)
 
 
 def test_class4_ex1():

@@ -1,7 +1,6 @@
 import re
 import pytest
-from pathlib import Path
-from utilities import subprocess_runner, remove_ansible_warnings
+from utilities import remove_ansible_warnings, run_collateral, subprocess_runner
 
 TEST_CASES = [
     "../bonus1/collateral/napalm_getters/napalm_get_ios.yml",
@@ -31,14 +30,7 @@ TEST_CASES = [
 
 @pytest.mark.parametrize("test_case", TEST_CASES)
 def test_runner_collateral(test_case):
-    path_obj = Path(test_case)
-    script = path_obj.name
-    script_dir = path_obj.parents[0]
-    cmd_list = ["ansible-playbook", script]
-    std_out, std_err, return_code = subprocess_runner(cmd_list, script_dir)
-    std_err = remove_ansible_warnings(std_err)
-    assert return_code == 0
-    assert std_err == ""
+    run_collateral(test_case)
 
 
 def test_bonus1_ex1():
